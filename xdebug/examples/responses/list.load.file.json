@@ -1,0 +1,23 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "list.load",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "loaded": 1,
+    "mode": "append"
+  },
+  "data": {
+    "validation": [
+      {
+        "name": "data_context",
+        "signals": [
+          "top.u.data"
+        ]
+      }
+    ]
+  }
+}

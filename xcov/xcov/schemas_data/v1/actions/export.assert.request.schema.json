@@ -1,0 +1,77 @@
+{
+  "additionalProperties": false,
+  "description": "Write assertion coverage evidence to JSON and XOUT artifacts.",
+  "properties": {
+    "action": {
+      "const": "export.assert"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "output": {
+          "additionalProperties": false,
+          "properties": {
+            "allow_absolute_path": {
+              "type": "boolean"
+            },
+            "path": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "scope": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "output"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "export.assert",
+    "api_version": "xcov.v1",
+    "args": {
+      "output": {
+        "path": "export.json"
+      }
+    },
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

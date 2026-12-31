@@ -1,0 +1,151 @@
+{
+  "additionalProperties": false,
+  "description": "Find hierarchy scopes using query glob filters.",
+  "properties": {
+    "action": {
+      "const": "scope.search"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "max_items": {
+              "anyOf": [
+                {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overflow": {
+              "enum": [
+                "truncate",
+                "error",
+                "summary_only"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "metrics": {
+          "items": {
+            "enum": [
+              "line",
+              "toggle",
+              "branch",
+              "condition",
+              "fsm",
+              "assert",
+              "functional"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "query": {
+          "additionalProperties": false,
+          "properties": {
+            "case_sensitive": {
+              "type": "boolean"
+            },
+            "exclude_patterns": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 64,
+              "type": "array"
+            },
+            "include_patterns": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 64,
+              "type": "array"
+            },
+            "match_field": {
+              "enum": [
+                "name",
+                "full_name"
+              ],
+              "type": "string"
+            },
+            "pattern_mode": {
+              "const": "glob"
+            }
+          },
+          "type": "object"
+        },
+        "scope": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sort": {
+          "additionalProperties": false,
+          "properties": {
+            "by": {
+              "enum": [
+                "name",
+                "full_name",
+                "coverage_pct"
+              ],
+              "type": "string"
+            },
+            "order": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "by"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "scope.search",
+    "api_version": "xcov.v1",
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

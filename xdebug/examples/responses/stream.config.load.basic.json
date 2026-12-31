@@ -1,0 +1,100 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "stream.config.load",
+  "session": {
+    "session_id": "wave0",
+    "mode": "waveform"
+  },
+  "summary": {
+    "loaded": 1,
+    "mode": "replace"
+  },
+  "data": {
+    "streams": [
+      "req_stream"
+    ],
+    "issues": [],
+    "validation": [
+      {
+        "stream": "req_stream",
+        "status": "ok",
+        "signals": [
+          {
+            "alias": "addr_hi",
+            "requested_path": "top.addr_hi",
+            "resolved_path": "top.addr_hi",
+            "width": 16,
+            "status": "ok"
+          },
+          {
+            "alias": "addr_lo",
+            "requested_path": "top.addr_lo",
+            "resolved_path": "top.addr_lo",
+            "width": 16,
+            "status": "ok"
+          },
+          {
+            "alias": "clk",
+            "requested_path": "top.clk",
+            "resolved_path": "top.clk",
+            "width": 1,
+            "status": "ok"
+          },
+          {
+            "alias": "req_cmd",
+            "requested_path": "top.req_cmd",
+            "resolved_path": "top.req_cmd",
+            "width": 2,
+            "status": "ok"
+          },
+          {
+            "alias": "req_data",
+            "requested_path": "top.req_data",
+            "resolved_path": "top.req_data",
+            "width": 8,
+            "status": "ok"
+          },
+          {
+            "alias": "req_eop",
+            "requested_path": "top.req_eop",
+            "resolved_path": "top.req_eop",
+            "width": 1,
+            "status": "ok"
+          },
+          {
+            "alias": "req_rdy",
+            "requested_path": "top.req_rdy",
+            "resolved_path": "top.req_rdy",
+            "width": 1,
+            "status": "ok"
+          },
+          {
+            "alias": "req_sop",
+            "requested_path": "top.req_sop",
+            "resolved_path": "top.req_sop",
+            "width": 1,
+            "status": "ok"
+          },
+          {
+            "alias": "req_vld",
+            "requested_path": "top.req_vld",
+            "resolved_path": "top.req_vld",
+            "width": 1,
+            "status": "ok"
+          }
+        ],
+        "sampling": {
+          "clock": "clk",
+          "edge": "posedge",
+          "sample_point": "before"
+        },
+        "packet_rules": {
+          "packet_enabled": true,
+          "channel_id_valid": "every_beat",
+          "allow_interleaving": false
+        }
+      }
+    ]
+  }
+}

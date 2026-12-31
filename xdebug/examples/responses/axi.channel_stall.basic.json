@@ -1,0 +1,37 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "axi.channel_stall",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "name": "if0",
+    "channel": "ar",
+    "clock": "top.clk",
+    "edge": "negedge",
+    "sample_count": 20,
+    "transfer_count": 3,
+    "max_stall_cycles": 4,
+    "ready_without_valid_cycles": 0,
+    "first_activity_time": "100ns",
+    "scanned_range": {
+      "begin": "0ns",
+      "end": "200ns"
+    },
+    "total_count": 1,
+    "returned_count": 1
+  },
+  "data": {
+    "findings": [
+      {
+        "type": "long_stall",
+        "severity": "warning",
+        "begin": "100ns",
+        "end": "140ns",
+        "cycles": 4
+      }
+    ]
+  }
+}

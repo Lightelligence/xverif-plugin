@@ -1,0 +1,117 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "export.functional_coverage"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "structured": {
+          "additionalProperties": false,
+          "properties": {
+            "gap_count": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "json": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "metric": {
+              "const": "functional"
+            },
+            "xout": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "metric",
+            "json",
+            "xout",
+            "gap_count"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "structured"
+      ],
+      "type": "object"
+    },
+    "ok": {
+      "const": true
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_complete": {
+          "const": false
+        },
+        "artifact_format": {
+          "const": "urg_text"
+        },
+        "output_dir": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "output_mode": {
+          "const": "file"
+        },
+        "response_truncated": {
+          "const": true
+        },
+        "scan_complete": {
+          "const": false
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "truncation_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok",
+    "api_version",
+    "request_id",
+    "action",
+    "summary",
+    "data"
+  ],
+  "type": "object",
+  "x-error-schema": "internal/error.response.schema.json"
+}

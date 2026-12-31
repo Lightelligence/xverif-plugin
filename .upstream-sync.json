@@ -1,0 +1,14 @@
+{
+  "upstream_repo": "https://github.com/BLANK2077/xverif.git",
+  "upstream_ref": "master",
+  "upstream_commit": "68482237f1fc969f7caac3fda759237d0a20fe17",
+  "upstream_version": "1.1.0",
+  "synced_file_count": 1404,
+  "skills": [
+    "x-npi",
+    "xsimdebug",
+    "xverif",
+    "xverif-admin",
+    "xwiki"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "description": "Atomically merge reason-bearing session exclusions into portable CSV files.",
+  "properties": {
+    "action": {
+      "const": "exclude.csv.export"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_absolute_path": {
+          "type": "boolean"
+        },
+        "directory": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "exclude.csv.export",
+    "api_version": "xcov.v1",
+    "args": {
+      "directory": "csv"
+    },
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

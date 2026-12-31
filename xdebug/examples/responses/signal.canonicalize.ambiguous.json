@@ -1,0 +1,30 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": false,
+  "action": "signal.canonicalize",
+  "error": {
+    "code": "AMBIGUOUS_SIGNAL",
+    "message": "args.signal resolves to multiple design objects; provide one exact path",
+    "recoverable": true,
+    "error_layer": "handler",
+    "invalid_arg": "args.signal",
+    "expected": "one exact design signal path",
+    "query": "ready",
+    "total_count": 2,
+    "returned_count": 2,
+    "available_values": [
+      {
+        "path": "top.u0.ready",
+        "type": "net",
+        "file": "rtl/top.sv",
+        "line": 41
+      },
+      {
+        "path": "top.u1.ready",
+        "type": "net",
+        "file": "rtl/top.sv",
+        "line": 57
+      }
+    ]
+  }
+}

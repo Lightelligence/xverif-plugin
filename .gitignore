@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.xverif/
+/mk/local.mk
+/dist/
+xdebug/build/
+xdebug/xdebug
+xdebug/libexec/
+xcov/build/
+xcov/bin/

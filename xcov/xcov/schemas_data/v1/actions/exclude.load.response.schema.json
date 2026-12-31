@@ -1,0 +1,98 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "exclude.load"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "status": {
+                "const": "loaded"
+              }
+            },
+            "required": [
+              "path",
+              "status"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "ok": {
+      "const": true
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_complete": {
+          "const": false
+        },
+        "response_truncated": {
+          "const": true
+        },
+        "returned_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "scan_complete": {
+          "const": false
+        },
+        "total_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncation_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "total_count",
+        "returned_count"
+      ],
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok",
+    "api_version",
+    "request_id",
+    "action",
+    "summary",
+    "data"
+  ],
+  "type": "object",
+  "x-error-schema": "internal/error.response.schema.json"
+}

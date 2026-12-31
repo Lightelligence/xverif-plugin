@@ -1,0 +1,61 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "signal.sampled_pulse.inspect",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "clock": "ai_complex_top.clk",
+    "sample_count": 20,
+    "sampled_high_cycles": 0,
+    "unsampled_valid_pulse_count": 1,
+    "payload_risk_count": 5,
+    "payload_changed_without_sampled_valid_reporting": "summary",
+    "total_count": 6,
+    "returned_count": 1
+  },
+  "data": {
+    "valid": "ai_complex_top.glitch_sig",
+    "payloads": [
+      {
+        "alias": "payload0",
+        "signal": "ai_complex_top.hs_data"
+      }
+    ],
+    "begin": "0ns",
+    "end": "200ns",
+    "sampled_low_cycles": 20,
+    "sampled_unknown_cycles": 0,
+    "raw_valid_transition_count": 3,
+    "payload_transition_count": 8,
+    "first_sampled_high_time": null,
+    "last_sampled_high_time": null,
+    "findings": [
+      {
+        "type": "unsampled_valid_pulse",
+        "severity": "warning",
+        "raw_begin": "96ns",
+        "raw_end": "96.2ns",
+        "previous_sample_edge": "95ns",
+        "next_sample_edge": "105ns",
+        "nearest_sample_edge": "95ns",
+        "raw_valid": "1'h1",
+        "sampled_valid": "1'h0",
+        "sampled_payloads": [
+          {
+            "alias": "payload0",
+            "signal": "ai_complex_top.hs_data",
+            "value": "8'h00"
+          }
+        ],
+        "reason": "valid was high between sample edges but not high at any sampled edge"
+      }
+    ],
+    "sampling": {
+      "edge": "posedge",
+      "sample_point": "before"
+    }
+  }
+}

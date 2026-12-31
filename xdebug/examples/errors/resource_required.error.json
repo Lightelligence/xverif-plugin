@@ -1,0 +1,11 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": false,
+  "action": "value.at",
+  "error": {
+    "code": "RESOURCE_REQUIRED",
+    "message": "waveform action requires target.fsdb or a waveform session",
+    "recoverable": true,
+    "error_layer": "handler"
+  }
+}

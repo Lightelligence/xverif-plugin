@@ -1,0 +1,198 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "axi.config.load",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "name": "if0",
+    "status": "loaded"
+  },
+  "data": {
+    "config": {
+      "name": "if0",
+      "clock": "axi_vip_fixture_top.clk",
+      "reset": {
+        "signal": "axi_vip_fixture_top.rst_n",
+        "polarity": "active_low"
+      },
+      "edge": "posedge",
+      "sample_point": "before",
+      "channels": {
+        "aw": {
+          "addr": "axi_vip_fixture_top.axi_vip_if.master_if[0].awaddr",
+          "id": "axi_vip_fixture_top.axi_vip_if.master_if[0].awid",
+          "len": "axi_vip_fixture_top.axi_vip_if.master_if[0].awlen",
+          "size": "axi_vip_fixture_top.axi_vip_if.master_if[0].awsize",
+          "burst": "axi_vip_fixture_top.axi_vip_if.master_if[0].awburst",
+          "valid": "axi_vip_fixture_top.axi_vip_if.master_if[0].awvalid",
+          "ready": "axi_vip_fixture_top.axi_vip_if.master_if[0].awready"
+        },
+        "w": {
+          "data": "axi_vip_fixture_top.axi_vip_if.master_if[0].wdata",
+          "strb": "axi_vip_fixture_top.axi_vip_if.master_if[0].wstrb",
+          "last": "axi_vip_fixture_top.axi_vip_if.master_if[0].wlast",
+          "valid": "axi_vip_fixture_top.axi_vip_if.master_if[0].wvalid",
+          "ready": "axi_vip_fixture_top.axi_vip_if.master_if[0].wready"
+        },
+        "b": {
+          "id": "axi_vip_fixture_top.axi_vip_if.master_if[0].bid",
+          "resp": "axi_vip_fixture_top.axi_vip_if.master_if[0].bresp",
+          "valid": "axi_vip_fixture_top.axi_vip_if.master_if[0].bvalid",
+          "ready": "axi_vip_fixture_top.axi_vip_if.master_if[0].bready"
+        },
+        "ar": {
+          "addr": "axi_vip_fixture_top.axi_vip_if.master_if[0].araddr",
+          "id": "axi_vip_fixture_top.axi_vip_if.master_if[0].arid",
+          "len": "axi_vip_fixture_top.axi_vip_if.master_if[0].arlen",
+          "size": "axi_vip_fixture_top.axi_vip_if.master_if[0].arsize",
+          "burst": "axi_vip_fixture_top.axi_vip_if.master_if[0].arburst",
+          "valid": "axi_vip_fixture_top.axi_vip_if.master_if[0].arvalid",
+          "ready": "axi_vip_fixture_top.axi_vip_if.master_if[0].arready"
+        },
+        "r": {
+          "id": "axi_vip_fixture_top.axi_vip_if.master_if[0].rid",
+          "data": "axi_vip_fixture_top.axi_vip_if.master_if[0].rdata",
+          "resp": "axi_vip_fixture_top.axi_vip_if.master_if[0].rresp",
+          "last": "axi_vip_fixture_top.axi_vip_if.master_if[0].rlast",
+          "valid": "axi_vip_fixture_top.axi_vip_if.master_if[0].rvalid",
+          "ready": "axi_vip_fixture_top.axi_vip_if.master_if[0].rready"
+        }
+      }
+    },
+    "validation": {
+      "clock": {
+        "edge": "posedge",
+        "first_edge": "5000ns"
+      },
+      "signals": [
+        {
+          "field": "clock",
+          "width": 1
+        },
+        {
+          "field": "reset",
+          "width": 1
+        },
+        {
+          "field": "awvalid",
+          "width": 1
+        },
+        {
+          "field": "awready",
+          "width": 1
+        },
+        {
+          "field": "awaddr",
+          "width": 32
+        },
+        {
+          "field": "awid",
+          "width": 4
+        },
+        {
+          "field": "awlen",
+          "width": 8
+        },
+        {
+          "field": "awsize",
+          "width": 3
+        },
+        {
+          "field": "awburst",
+          "width": 2
+        },
+        {
+          "field": "wvalid",
+          "width": 1
+        },
+        {
+          "field": "wready",
+          "width": 1
+        },
+        {
+          "field": "wdata",
+          "width": 32
+        },
+        {
+          "field": "wstrb",
+          "width": 4
+        },
+        {
+          "field": "wlast",
+          "width": 1
+        },
+        {
+          "field": "bvalid",
+          "width": 1
+        },
+        {
+          "field": "bready",
+          "width": 1
+        },
+        {
+          "field": "bid",
+          "width": 4
+        },
+        {
+          "field": "bresp",
+          "width": 2
+        },
+        {
+          "field": "arvalid",
+          "width": 1
+        },
+        {
+          "field": "arready",
+          "width": 1
+        },
+        {
+          "field": "araddr",
+          "width": 32
+        },
+        {
+          "field": "arid",
+          "width": 4
+        },
+        {
+          "field": "arlen",
+          "width": 8
+        },
+        {
+          "field": "arsize",
+          "width": 3
+        },
+        {
+          "field": "arburst",
+          "width": 2
+        },
+        {
+          "field": "rvalid",
+          "width": 1
+        },
+        {
+          "field": "rready",
+          "width": 1
+        },
+        {
+          "field": "rdata",
+          "width": 32
+        },
+        {
+          "field": "rid",
+          "width": 4
+        },
+        {
+          "field": "rresp",
+          "width": 2
+        },
+        {
+          "field": "rlast",
+          "width": 1
+        }
+      ]
+    }
+  }
+}

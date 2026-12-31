@@ -1,0 +1,71 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "ahb.export",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "response_truncated": true,
+    "total_count": 10,
+    "returned_count": 2,
+    "truncation_scopes": [
+      "response_preview"
+    ],
+    "name": "ahb0",
+    "direction": "all",
+    "status": "preview",
+    "scanned_transaction_count": 10,
+    "in_range_transaction_count": 10,
+    "matched_transaction_count": 10,
+    "matched_write_count": 5,
+    "matched_read_count": 5,
+    "unresolved_filter_count": 0,
+    "preview_row_count": 2,
+    "sample_count": 200,
+    "full_scan_count": 1,
+    "requested_range": {
+      "begin": "0ns",
+      "end": "1000ns"
+    },
+    "scanned_range": {
+      "begin": "5ns",
+      "end": "995ns"
+    }
+  },
+  "data": {
+    "preview": [
+      {
+        "time": "105ns",
+        "direction": "write",
+        "addr_time": "95ns",
+        "addr": "32'h00001000",
+        "data": "32'h00000012",
+        "burst": "3'h3",
+        "size": "3'h2",
+        "beat_index": 0,
+        "burst_length": 4,
+        "prot": "4'h2",
+        "nonsec": "1'h0",
+        "security": "secure"
+      },
+      {
+        "time": "125ns",
+        "direction": "read",
+        "addr_time": "115ns",
+        "addr": "32'h00001004",
+        "data": "32'h00000034",
+        "burst": "3'h3",
+        "size": "3'h2",
+        "beat_index": 0,
+        "burst_length": 4,
+        "wait_cycles": 2,
+        "has_error": true,
+        "prot": "4'h2",
+        "nonsec": "1'h0",
+        "security": "secure"
+      }
+    ]
+  }
+}

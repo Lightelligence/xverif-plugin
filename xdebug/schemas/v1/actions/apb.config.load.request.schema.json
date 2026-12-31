@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdebug.apb.config.load.request.v1",
+  "title": "apb.config.load request",
+  "type": "object",
+  "required": [
+    "api_version",
+    "action",
+    "args",
+    "target"
+  ],
+  "properties": {
+    "api_version": {
+      "type": "string",
+      "enum": [
+        "xdebug.v1"
+      ]
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "apb.config.load"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fsdb": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "session_id"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "fsdb"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "session_id"
+            ]
+          },
+          "required": [
+            "fsdb"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "args": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "config": {
+          "type": "object",
+          "description": "内联配置对象。",
+          "properties": {
+            "clock": {
+              "type": "string",
+              "minLength": 1,
+              "description": "采样、统计或协议检查使用的 clock 信号路径。"
+            },
+            "edge": {
+              "type": "string",
+              "enum": [
+                "posedge",
+                "negedge",
+                "dual"
+              ],
+              "description": "Clock sampling edge. The schema default is authoritative; negedge often matches monitor semantics."
+            },
+            "sample_point": {
+              "type": "string",
+              "enum": [
+                "before",
+                "after"
+              ],
+              "description": "Before/after observation point for posedge or dual sampling; it does not change the raw waveform range."
+            },
+            "paddr": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PADDR 信号路径。"
+            },
+            "psel": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PSEL 信号路径。"
+            },
+            "penable": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PENABLE 信号路径。"
+            },
+            "pwrite": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PWRITE 方向信号路径。"
+            },
+            "pwdata": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PWDATA 写数据总线信号路径。"
+            },
+            "prdata": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PRDATA 读数据总线信号路径。"
+            },
+            "pready": {
+              "type": "string",
+              "minLength": 1,
+              "description": "可选 APB PREADY 信号路径；省略表示该接口没有 PREADY，access phase 按 APB2 语义完成。"
+            },
+            "pslverr": {
+              "type": "string",
+              "minLength": 1,
+              "description": "APB PSLVERR 信号路径；接口不实现错误响应时可按 config schema 省略。"
+            },
+            "pstrb": {
+              "type": "string",
+              "minLength": 1,
+              "description": "可选 APB4/APB5 PSTRB 写字节选通信号路径。"
+            },
+            "pprot": {
+              "type": "string",
+              "minLength": 1,
+              "description": "可选 APB4/APB5 PPROT 保护属性信号路径；默认 PPROT[1] 为 0 表示 secure、1 表示 non-secure（可通过 security_bit 覆盖）。"
+            },
+            "reset": {
+              "type": "object",
+              "required": [
+                "signal",
+                "polarity"
+              ],
+              "properties": {
+                "signal": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "One-bit final waveform signal path used as reset."
+                },
+                "polarity": {
+                  "type": "string",
+                  "enum": [
+                    "active_low",
+                    "active_high"
+                  ],
+                  "description": "Level that asserts reset. X, Z, and unavailable samples are conservatively treated as asserted."
+                }
+              },
+              "additionalProperties": false,
+              "description": "Reset definition. Both signal and polarity are required when reset is supplied."
+            },
+            "security_bit": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "default": 0,
+              "description": "Which PPROT bit carries the secure/non-secure attribute. Arm APB uses bit 0; some VIP interfaces expose it on another bit."
+            }
+          },
+          "required": [
+            "clock",
+            "paddr",
+            "psel",
+            "penable",
+            "pwrite",
+            "pwdata",
+            "prdata",
+            "reset"
+          ],
+          "additionalProperties": false
+        },
+        "config_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "输入配置文件路径。"
+        },
+        "name": {
+          "type": "string",
+          "description": "Saved-object name in this action namespace; do not assume names are shared by cursors, lists, and protocol configs.",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "config"
+          ]
+        },
+        {
+          "required": [
+            "config_path"
+          ]
+        }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Positive public frontend-to-engine request timeout in milliseconds. Omit limits.timeout_ms to disable the public watchdog."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "description": "Load and validate an APB interface configuration.",
+  "x-purpose": "加载 APB 配置。",
+  "x-how_it_works": "保存 APB interface 信号映射。",
+  "x-when_to_use": "定义后续 APB 查询对象。",
+  "x-arg_contract_notes": "required: name; also one of: config / config_path",
+  "x-description-zh": "加载 APB 配置。",
+  "x-agent": {
+    "use_when": [
+      "Have an inline APB signal mapping or config file that must be registered and validated before querying transfers."
+    ],
+    "do_not_use_when": [
+      "Do not use it to enumerate saved names or query decoded APB activity."
+    ],
+    "alternatives": [
+      {
+        "action": "apb.config.list",
+        "when": "Discover saved APB configuration names."
+      },
+      {
+        "action": "apb.query",
+        "when": "Inspect transfers from a loaded interface."
+      }
+    ],
+    "constraints": [
+      "required: name; also one of: config / config_path"
+    ]
+  },
+  "x-error-rules": [
+    {
+      "kind": "required_any_of",
+      "alternatives": [
+        [
+          "args.config"
+        ],
+        [
+          "args.config_path"
+        ]
+      ],
+      "message": "Provide exactly one of args.config or args.config_path."
+    },
+    {
+      "kind": "mutually_exclusive",
+      "paths": [
+        "args.config",
+        "args.config_path"
+      ],
+      "message": "args.config and args.config_path are mutually exclusive."
+    }
+  ],
+  "x-correct-example": {
+    "api_version": "xdebug.v1",
+    "action": "apb.config.load",
+    "args": {
+      "name": "case_a",
+      "config_path": "xdebug/configs/debug-lists.json"
+    },
+    "target": {
+      "session_id": "case_a"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "description": "Inspect one live coverage session without scanning coverage objects.",
+  "properties": {
+    "action": {
+      "const": "session.status"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "session.status",
+    "api_version": "xcov.v1",
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

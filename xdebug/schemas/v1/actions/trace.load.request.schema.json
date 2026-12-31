@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdebug.trace.load.request.v1",
+  "title": "trace.load request",
+  "type": "object",
+  "required": [
+    "api_version",
+    "action",
+    "args",
+    "target"
+  ],
+  "properties": {
+    "api_version": {
+      "type": "string",
+      "enum": [
+        "xdebug.v1"
+      ]
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "trace.load"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "daidir": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "session_id"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "daidir"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "session_id"
+            ]
+          },
+          "required": [
+            "daidir"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "args": {
+      "type": "object",
+      "required": [
+        "signal"
+      ],
+      "properties": {
+        "no_statement_only": {
+          "type": "boolean",
+          "description": "为 true 时排除只代表 statement、没有结构化设计对象语义的 trace 结果。"
+        },
+        "role": {
+          "type": "string",
+          "description": "Design trace 节点语义角色的自由文本精确过滤（free-form）；只保留 role 等于该值的节点/路径，未匹配时返回 NO_TRACE_MATCHES warning。"
+        },
+        "signal": {
+          "type": "string",
+          "description": "Final leaf signal path. Aggregate, array, and struct roots are not expanded automatically.",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_results": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Maximum static load paths returned."
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Positive public frontend-to-engine request timeout in milliseconds. Omit limits.timeout_ms to disable the public watchdog."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "description": "Find static loads of a design signal.",
+  "x-purpose": "查找信号 load。",
+  "x-how_it_works": "从设计数据库遍历信号使用点。",
+  "x-when_to_use": "回答信号影响到哪里。",
+  "x-arg_contract_notes": "required: signal",
+  "x-description-zh": "查找信号 load。",
+  "x-agent": {
+    "use_when": [
+      "Need all structural consumer pins and fanout endpoints for a design signal without waveform evaluation."
+    ],
+    "do_not_use_when": [
+      "Do not use it to enumerate drivers or decide waveform-time activity."
+    ],
+    "alternatives": [
+      {
+        "action": "trace.driver",
+        "when": "Enumerate static drivers."
+      },
+      {
+        "action": "trace.active_driver",
+        "when": "Find the active driver at one time."
+      }
+    ],
+    "constraints": [
+      "required: signal"
+    ]
+  },
+  "x-correct-example": {
+    "api_version": "xdebug.v1",
+    "action": "trace.load",
+    "args": {
+      "signal": "top.signal"
+    },
+    "target": {
+      "session_id": "case_a"
+    }
+  }
+}

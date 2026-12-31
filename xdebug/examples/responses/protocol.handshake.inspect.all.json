@@ -1,0 +1,44 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "protocol.handshake.inspect",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "clock": "top.u.clk",
+    "sample_count": 10,
+    "transfer_count": 3,
+    "max_stall_cycles": 3,
+    "ready_without_valid_cycles": 1,
+    "ready_without_valid_reporting": "all",
+    "ready_without_valid_interval_count": 1,
+    "data_stability_violations": 0,
+    "require_valid_hold_until_handshake": true,
+    "valid_hold_violations": 0,
+    "valid_wait_open_at_window_end": false,
+    "total_count": 2,
+    "returned_count": 2
+  },
+  "data": {
+    "findings": [
+      {
+        "type": "ready_without_valid",
+        "severity": "info",
+        "time": "100ns"
+      },
+      {
+        "type": "long_stall",
+        "severity": "warning",
+        "begin": "120ns",
+        "end": "150ns",
+        "cycles": 3
+      }
+    ],
+    "sampling": {
+      "edge": "posedge",
+      "sample_point": "before"
+    }
+  }
+}

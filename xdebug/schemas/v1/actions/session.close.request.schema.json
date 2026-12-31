@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdebug.session.close.request.v1",
+  "title": "session.close request",
+  "type": "object",
+  "required": [
+    "api_version",
+    "action",
+    "target"
+  ],
+  "properties": {
+    "api_version": {
+      "type": "string",
+      "enum": [
+        "xdebug.v1"
+      ]
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "session.close"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "additionalProperties": false
+    },
+    "args": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "graceful",
+            "force"
+          ],
+          "default": "graceful",
+          "description": "graceful requests server shutdown and preserves the session record when exit is not confirmed; force may terminate a locally owned process after identity checks."
+        },
+        "ownership_token": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Opaque 256-bit conditional-cleanup token encoded as exactly 64 lowercase hexadecimal characters. A managed wrapper may supply it at session.open and provide it to session.close with args.mode=force as an optional match precondition, not as authorization. When session.open omits it, the frontend binds a fail-closed internally generated token; never log or publish either form."
+        },
+        "retire_unreachable": {
+          "type": "boolean",
+          "description": "Explicit recovery lane for session.close with args.mode=force and one exact target.session_id: when the session engine cannot be reached at all, the session record is retired instead of being retained as cleanup_failed, so the same session name can be opened again. The response publishes summary.retired_unreachable. It never claims the engine process was proven stopped."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "ownership_token"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "force"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          }
+        }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "description": "Close one or all debug sessions gracefully or forcibly.",
+  "x-purpose": "以 graceful 或 force 模式关闭一个或全部 session。",
+  "x-how_it_works": "graceful 只请求退出且失败时保留诊断记录；force 可在身份校验后终止本机进程；all 返回移除与保留计数；force + retire_unreachable 在引擎完全不可达时退役该记录（summary.retired_unreachable=true）使同名 session 可重开，但不声称引擎进程已停止。",
+  "x-when_to_use": "结束 session，或显式清理异常残留。",
+  "x-arg_contract_notes": "required: target.session_id；mode 可取 graceful 或 force（默认 graceful）；ownership_token 与 retire_unreachable 都仅允许 force 且精确单一 session_id",
+  "x-description-zh": "以 graceful 或 force 模式关闭一个或全部 session。",
+  "x-agent": {
+    "use_when": [
+      "Use the default graceful mode for a healthy session, or explicit force mode for stale or unhealthy state that cannot complete graceful shutdown.",
+      "Use target.session_id=all to close all registered sessions and receive per-session retained failure details."
+    ],
+    "do_not_use_when": [
+      "Do not use force mode merely to inspect session health.",
+      "Do not provide args.ownership_token except for force cleanup of one exact session id; it is a managed-wrapper match precondition, not authorization, and is forbidden with target.session_id=all."
+    ],
+    "alternatives": [
+      {
+        "action": "session.doctor",
+        "when": "Diagnose the session without changing it."
+      }
+    ],
+    "constraints": [
+      "required: target.session_id；mode 可取 graceful 或 force（默认 graceful）；ownership_token 与 retire_unreachable 都仅允许 force 且精确单一 session_id"
+    ]
+  },
+  "x-error-rules": [
+    {
+      "kind": "forbidden",
+      "when": {
+        "path": "args.mode",
+        "forbid": [
+          "args.ownership_token"
+        ],
+        "not_equals": "force"
+      },
+      "message": "args.ownership_token requires args.mode=force."
+    },
+    {
+      "kind": "forbidden",
+      "when": {
+        "path": "args.mode",
+        "forbid": [
+          "args.retire_unreachable"
+        ],
+        "not_equals": "force"
+      },
+      "message": "args.retire_unreachable requires args.mode=force."
+    }
+  ],
+  "allOf": [
+    {
+      "not": {
+        "properties": {
+          "target": {
+            "properties": {
+              "session_id": {
+                "const": "all"
+              }
+            },
+            "required": [
+              "session_id"
+            ]
+          },
+          "args": {
+            "required": [
+              "ownership_token"
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "args"
+        ]
+      }
+    }
+  ],
+  "x-correct-example": {
+    "api_version": "xdebug.v1",
+    "action": "session.close",
+    "target": {
+      "session_id": "case_a"
+    }
+  }
+}

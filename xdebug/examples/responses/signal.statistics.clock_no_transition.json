@@ -1,0 +1,43 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "signal.statistics",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "signal": "top.u.stable",
+    "sampling_mode": "clock_edge",
+    "clock": "top.clk",
+    "sample_count": 4,
+    "known_count": 4,
+    "unknown_count": 0,
+    "begin": "100ns",
+    "end": "200ns",
+    "total_count": 0,
+    "returned_count": 0
+  },
+  "data": {
+    "evidence": [],
+    "transition_count": 0,
+    "first": "1'h0",
+    "final": "1'h0",
+    "min": "1'h0",
+    "max": "1'h0",
+    "low_cycles": 4,
+    "high_cycles": 0,
+    "high_ratio": 0.0,
+    "activity": {
+      "high_burst_count": 0,
+      "first_high_time": null,
+      "last_high_time": null,
+      "last_fall_time": null,
+      "max_high_cycles": 0
+    },
+    "sampling": {
+      "edge": "posedge",
+      "sample_point": "before"
+    }
+  }
+}

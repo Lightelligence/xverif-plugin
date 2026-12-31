@@ -1,0 +1,21 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "signal.resolve",
+  "summary": {
+    "status": "found",
+    "query": "top.u.ready",
+    "total_count": 1,
+    "returned_count": 1
+  },
+  "data": {
+    "matches": [
+      {
+        "signal": "top.u.ready",
+        "type": "logic",
+        "file": "rtl/top.sv",
+        "line": 42
+      }
+    ]
+  }
+}

@@ -1,0 +1,726 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xdebug.value.at.request.v1",
+  "title": "value.at request",
+  "type": "object",
+  "required": [
+    "api_version",
+    "action",
+    "args",
+    "target"
+  ],
+  "properties": {
+    "api_version": {
+      "type": "string",
+      "enum": [
+        "xdebug.v1"
+      ]
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "value.at"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fsdb": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "session_id"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "fsdb"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "session_id"
+            ]
+          },
+          "required": [
+            "fsdb"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "args": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "apb": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of a loaded APB interface configuration."
+        },
+        "axi": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of a loaded AXI interface configuration."
+        },
+        "clock": {
+          "type": "string",
+          "description": "采样、统计或协议检查使用的 clock 信号路径。",
+          "minLength": 1
+        },
+        "edge": {
+          "type": "string",
+          "enum": [
+            "posedge",
+            "negedge",
+            "dual"
+          ],
+          "default": "posedge",
+          "description": "Clock sampling edge. The schema default is authoritative; negedge often matches monitor semantics."
+        },
+        "edge_semantics": {
+          "type": "string",
+          "enum": [
+            "strict",
+            "level1"
+          ],
+          "description": "时钟沿检测语义：strict 只认 0/1 跳变（默认，扫描类 action 一致），level1 使用 NPI 电平语义并计初始值为沿（仅 point-query 可选）。"
+        },
+        "entry_offsets": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "description": "Value for a caller-defined entry_offsets key.",
+            "properties": {
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "cycle",
+                  "time"
+                ],
+                "default": "cycle",
+                "description": "偏移单位：cycle 按参考时钟沿 rank 计数，time 使用绝对时间。"
+              },
+              "cycles": {
+                "type": "integer",
+                "minimum": -512,
+                "maximum": 512,
+                "description": "cycle 偏移拍数，可负；绝对值不超过 512。"
+              },
+              "duration": {
+                "type": "string",
+                "minLength": 1,
+                "description": "time 偏移的绝对时间字符串，例如 5ns 或 -2ns。"
+              },
+              "clock": {
+                "type": "string",
+                "minLength": 1,
+                "description": "cycle 偏移使用的参考时钟信号路径。"
+              },
+              "edge": {
+                "type": "string",
+                "enum": [
+                  "posedge",
+                  "negedge",
+                  "dual"
+                ],
+                "default": "posedge",
+                "description": "cycle 偏移的参考沿：posedge、negedge 或 dual。"
+              }
+            },
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "description": "cycle offset: cycles + clock, optional edge",
+                "properties": {
+                  "unit": {
+                    "enum": [
+                      "cycle"
+                    ],
+                    "description": "cycle offset unit"
+                  }
+                },
+                "required": [
+                  "cycles",
+                  "clock"
+                ],
+                "not": {
+                  "required": [
+                    "duration"
+                  ]
+                }
+              },
+              {
+                "description": "absolute time offset: duration only",
+                "properties": {
+                  "unit": {
+                    "const": "time",
+                    "description": "absolute time offset unit"
+                  }
+                },
+                "required": [
+                  "duration"
+                ],
+                "allOf": [
+                  {
+                    "not": {
+                      "required": [
+                        "cycles"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "clock"
+                      ]
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "edge"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "description": "按条目 key（协议/stream 为 alias，signal/list 为信号路径）覆盖 args.offset；未列出的条目继承默认偏移。",
+          "x-dynamic-map": true,
+          "x-dynamic-contract": "The property name is caller-defined; the value must follow this declared schema."
+        },
+        "list": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of a loaded waveform signal list."
+        },
+        "offset": {
+          "type": "object",
+          "description": "逐信号时间偏移。unit=cycle 按 clock+edge 的沿 rank 计数（推荐，|cycles|<=512）；unit=time 用 duration 绝对时间并按 FSDB 范围夹取。偏移只改取值时刻，不改锚点时间。",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "enum": [
+                "cycle",
+                "time"
+              ],
+              "default": "cycle",
+              "description": "偏移单位：cycle 按参考时钟沿 rank 计数，time 使用绝对时间。"
+            },
+            "cycles": {
+              "type": "integer",
+              "minimum": -512,
+              "maximum": 512,
+              "description": "cycle 偏移拍数，可负；绝对值不超过 512。"
+            },
+            "duration": {
+              "type": "string",
+              "minLength": 1,
+              "description": "time 偏移的绝对时间字符串，例如 5ns 或 -2ns。"
+            },
+            "clock": {
+              "type": "string",
+              "minLength": 1,
+              "description": "cycle 偏移使用的参考时钟信号路径。"
+            },
+            "edge": {
+              "type": "string",
+              "enum": [
+                "posedge",
+                "negedge",
+                "dual"
+              ],
+              "default": "posedge",
+              "description": "cycle 偏移的参考沿：posedge、negedge 或 dual。"
+            }
+          },
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "description": "cycle offset: cycles + clock, optional edge",
+              "properties": {
+                "unit": {
+                  "enum": [
+                    "cycle"
+                  ],
+                  "description": "cycle offset unit"
+                }
+              },
+              "required": [
+                "cycles",
+                "clock"
+              ],
+              "not": {
+                "required": [
+                  "duration"
+                ]
+              }
+            },
+            {
+              "description": "absolute time offset: duration only",
+              "properties": {
+                "unit": {
+                  "const": "time",
+                  "description": "absolute time offset unit"
+                }
+              },
+              "required": [
+                "duration"
+              ],
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "cycles"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "clock"
+                    ]
+                  }
+                },
+                {
+                  "not": {
+                    "required": [
+                      "edge"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "render_time_unit": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ps",
+            "ns",
+            "us"
+          ],
+          "description": "Controls only canonical response time rendering: auto, ps, ns, or us. It never changes input parsing, sampling, filtering, or ordering."
+        },
+        "sample_point": {
+          "type": "string",
+          "enum": [
+            "before",
+            "after"
+          ],
+          "description": "Before/after observation point for posedge or dual sampling; it does not change the raw waveform range."
+        },
+        "signal": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Final leaf signal path. Aggregate, array, and struct roots are not expanded automatically."
+        },
+        "slice_hint": {
+          "type": "object",
+          "required": [
+            "chunk_width"
+          ],
+          "properties": {
+            "chunk_width": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Width in bits of each deterministic xbit slice."
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "description": "Number of consecutive chunks starting at bit zero."
+            }
+          },
+          "additionalProperties": false,
+          "description": "值显示的可选位段提示；不改变被读取的底层 signal。"
+        },
+        "stream": {
+          "type": "string",
+          "minLength": 1,
+          "description": "已加载的 stream 配置名称。"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target sample time. Prefer a canonical string with a unit; a bare number is interpreted as nanoseconds."
+        },
+        "times": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "按请求顺序提供的非空且不重复时间列表；同时公开 time 的 action 使用 time 表示单点，使用 times 表示一个或多个点。"
+          },
+          "description": "按请求顺序提供的非空且不重复时间列表；同时公开 time 的 action 使用 time 表示单点，使用 times 表示一个或多个点。"
+        },
+        "value_format": {
+          "type": "string",
+          "enum": [
+            "hex",
+            "bin",
+            "dec"
+          ],
+          "default": "hex",
+          "description": "返回 LogicValue 的显示格式；不改变比较、采样或底层四态值。"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "description": "Select exactly one value source: a direct signal or a loaded list, APB, stream, or AXI configuration.",
+          "oneOf": [
+            {
+              "required": [
+                "signal"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "list"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "apb"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stream"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "axi"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "list"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "signal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "apb"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stream"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "axi"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "apb"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "signal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "list"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stream"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "axi"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "stream"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "signal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "list"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "apb"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "axi"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "required": [
+                "axi"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "signal"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "list"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "apb"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "stream"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "description": "Select exactly one time form: time for one point or times for one or more ordered unique points.",
+          "oneOf": [
+            {
+              "required": [
+                "time"
+              ],
+              "not": {
+                "required": [
+                  "times"
+                ]
+              }
+            },
+            {
+              "required": [
+                "times"
+              ],
+              "not": {
+                "required": [
+                  "time"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "required": [
+              "slice_hint"
+            ]
+          },
+          "then": {
+            "required": [
+              "signal"
+            ]
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "required": [
+                "clock"
+              ]
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "edge"
+                  ]
+                },
+                {
+                  "required": [
+                    "sample_point"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Positive public frontend-to-engine request timeout in milliseconds. Omit limits.timeout_ms to disable the public watchdog."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "description": "Read a signal or every value maintained by a named list, APB, stream, or AXI configuration at one or more exact waveform times.",
+  "x-purpose": "统一读取信号集合在一个或多个时间点的值。",
+  "x-how_it_works": "从 signal/list/apb/stream/axi 恰好一个来源建立有序 entry 集合，再按 time/times 逐点采样；stream 表达式同时返回语义 entry 和 namespaced raw alias。支持请求级 offset 与逐条目 entry_offsets：只改读取时刻 r，不改 time 锚点；δ≠0 时 ok cell 返回 origin_time，表达式条目返回 origin_times。",
+  "x-when_to_use": "一次比较单信号、关键列表或协议接口在多个离散时间点的现场，或读取相对时钟沿偏移后的值。",
+  "x-arg_contract_notes": "exactly one of: signal / list / apb / stream / axi; exactly one of: time / times; optional: clock, edge, edge_semantics, sample_point, offset, entry_offsets; cycle 偏移按 clock+edge 的沿 rank 计数（推荐），time 偏移会夹取到 FSDB 范围",
+  "x-description-zh": "按一个或多个指定时间读取单信号、命名信号列表或接口配置维护的值。",
+  "x-agent": {
+    "use_when": [
+      "需要在一个或多个精确时间批量读取单信号、list、APB、stream 或 AXI 配置中的值，或显式 clock 采样上下文。"
+    ],
+    "do_not_use_when": [
+      "需要原始值变化时间线或连续时间范围导出。",
+      "需要未加载的临时多信号布尔表达式求值。"
+    ],
+    "alternatives": [
+      {
+        "action": "signal.changes",
+        "when": "需要每次原始值变化。"
+      },
+      {
+        "action": "expr.eval_at",
+        "when": "需要在同一采样时刻求多信号表达式。"
+      }
+    ],
+    "constraints": [
+      "exactly one of: signal / list / apb / stream / axi; exactly one of: time / times; optional: clock, edge, edge_semantics, sample_point, offset, entry_offsets; cycle 偏移按 clock+edge 的沿 rank 计数（推荐），time 偏移会夹取到 FSDB 范围"
+    ]
+  },
+  "x-error-rules": [
+    {
+      "kind": "required_any_of",
+      "alternatives": [
+        [
+          "args.time"
+        ],
+        [
+          "args.times"
+        ]
+      ],
+      "message": "Provide exactly one time form: args.time or args.times."
+    },
+    {
+      "kind": "mutually_exclusive",
+      "paths": [
+        "args.signal",
+        "args.list"
+      ],
+      "message": "args.signal and args.list are mutually exclusive."
+    },
+    {
+      "kind": "mutually_exclusive",
+      "paths": [
+        "args.signal",
+        "args.apb"
+      ],
+      "message": "args.signal and args.apb are mutually exclusive."
+    },
+    {
+      "kind": "mutually_exclusive",
+      "paths": [
+        "args.signal",
+        "args.stream"
+      ],
+      "message": "args.signal and args.stream are mutually exclusive."
+    },
+    {
+      "kind": "mutually_exclusive",
+      "paths": [
+        "args.signal",
+        "args.axi"
+      ],
+      "message": "args.signal and args.axi are mutually exclusive."
+    },
+    {
+      "kind": "mutually_exclusive",
+      "paths": [
+        "args.time",
+        "args.times"
+      ],
+      "message": "args.time and args.times are mutually exclusive."
+    },
+    {
+      "kind": "requires",
+      "when": {
+        "path": "args.slice_hint",
+        "then": [
+          "args.signal"
+        ],
+        "present": true
+      },
+      "message": "args.slice_hint requires args.signal."
+    }
+  ],
+  "x-correct-example": {
+    "api_version": "xdebug.v1",
+    "action": "value.at",
+    "args": {
+      "signal": "top.signal",
+      "time": "0ns"
+    },
+    "target": {
+      "session_id": "case_a"
+    }
+  }
+}

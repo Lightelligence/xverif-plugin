@@ -1,0 +1,73 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "axi.query",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "name": "if0",
+    "direction": "write",
+    "query_mode": "list",
+    "data_scope": "first_beat_each_with_first_transaction_full",
+    "total_count": 1,
+    "returned_count": 1
+  },
+  "data": {
+    "filter": {
+      "direction": "write",
+      "address": {
+        "mode": "range",
+        "begin": "32'h00001000",
+        "end": "32'h00001fff"
+      },
+      "id": {
+        "mode": "range",
+        "begin": "4'h1",
+        "end": "4'h7"
+      },
+      "time_range": {
+        "begin": "100ns",
+        "end": "200ns"
+      }
+    },
+    "transactions": [
+      {
+        "direction": "write",
+        "latency": "40ns",
+        "phase_order": "aw_before_w",
+        "address": {
+          "valid_begin_time": "90ns",
+          "handshake_time": "100ns",
+          "addr": "32'h00001040",
+          "id": "4'h1",
+          "len": "8'h00",
+          "size": "3'h2",
+          "burst": "2'h1"
+        },
+        "data": {
+          "valid_begin_time": "105ns",
+          "first_handshake_time": "110ns",
+          "last_handshake_time": "110ns",
+          "beat_count": 1,
+          "beats": [
+            {
+              "index": 1,
+              "handshake_time": "110ns",
+              "data": "32'h12345678",
+              "wstrb": "4'hf"
+            }
+          ]
+        },
+        "response": {
+          "handshake_time": "140ns",
+          "resp": "2'h0"
+        },
+        "security": "secure",
+        "privileged": "privileged",
+        "instruction": "data"
+      }
+    ]
+  }
+}

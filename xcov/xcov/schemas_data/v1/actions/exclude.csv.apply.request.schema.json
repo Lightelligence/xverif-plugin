@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "description": "Resolve and apply all exactly matched CSV exclusions to the current session.",
+  "properties": {
+    "action": {
+      "const": "exclude.csv.apply"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "directory": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "test": {
+          "const": "merged"
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "exclude.csv.apply",
+    "api_version": "xcov.v1",
+    "args": {
+      "directory": "csv",
+      "test": "merged"
+    },
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

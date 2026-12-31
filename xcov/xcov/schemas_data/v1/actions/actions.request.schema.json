@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "Discover every canonical xcov.v1 action and its selection boundary.",
+  "properties": {
+    "action": {
+      "const": "actions"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "actions",
+    "api_version": "xcov.v1"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "export.code_coverage"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "directory": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "metrics": {
+                "items": {
+                  "enum": [
+                    "line",
+                    "condition",
+                    "branch",
+                    "toggle",
+                    "fsm"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "scope": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "scope",
+              "directory",
+              "metrics"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "ok": {
+      "const": true
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_complete": {
+          "const": false
+        },
+        "artifact_format": {
+          "const": "xcov_code_coverage_bundle.v2"
+        },
+        "metrics": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "output_dir": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "output_mode": {
+          "const": "file"
+        },
+        "response_truncated": {
+          "const": true
+        },
+        "returned_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "scan_complete": {
+          "const": false
+        },
+        "scopes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "total_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncation_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "total_count",
+        "returned_count"
+      ],
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok",
+    "api_version",
+    "request_id",
+    "action",
+    "summary",
+    "data"
+  ],
+  "type": "object",
+  "x-error-schema": "internal/error.response.schema.json"
+}

@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "description": "Read the strict request or response contract for one canonical action.",
+  "properties": {
+    "action": {
+      "const": "schema"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "request",
+            "response"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "schema",
+    "api_version": "xcov.v1",
+    "args": {
+      "action": "actions"
+    }
+  }
+}

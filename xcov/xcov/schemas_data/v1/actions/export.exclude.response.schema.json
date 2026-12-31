@@ -1,0 +1,87 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "export.exclude"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    },
+    "ok": {
+      "const": true
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_complete": {
+          "const": false
+        },
+        "artifact_format": {
+          "const": "el"
+        },
+        "loaded_el_file_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "native_entry_count_known": {
+          "const": false
+        },
+        "output_mode": {
+          "const": "file"
+        },
+        "output_path": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "response_truncated": {
+          "const": true
+        },
+        "scan_complete": {
+          "const": false
+        },
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "session_reason_record_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncation_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok",
+    "api_version",
+    "request_id",
+    "action",
+    "summary",
+    "data"
+  ],
+  "type": "object",
+  "x-error-schema": "internal/error.response.schema.json"
+}

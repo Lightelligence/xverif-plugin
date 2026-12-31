@@ -1,0 +1,78 @@
+{
+  "additionalProperties": false,
+  "description": "Summarize merged coverage metrics for a scope.",
+  "properties": {
+    "action": {
+      "const": "metrics.list"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "additionalProperties": false,
+          "properties": {
+            "max_items": {
+              "anyOf": [
+                {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overflow": {
+              "enum": [
+                "truncate",
+                "error",
+                "summary_only"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "scope": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "metrics.list",
+    "api_version": "xcov.v1",
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

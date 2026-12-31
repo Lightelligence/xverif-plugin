@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "description": "Clear all report-time exclusions after explicit confirmation.",
+  "properties": {
+    "action": {
+      "const": "exclude.unload_all"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "confirm": {
+          "type": "boolean"
+        },
+        "test": {
+          "const": "merged"
+        }
+      },
+      "required": [
+        "confirm"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "exclude.unload_all",
+    "api_version": "xcov.v1",
+    "args": {
+      "confirm": true,
+      "test": "merged"
+    },
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

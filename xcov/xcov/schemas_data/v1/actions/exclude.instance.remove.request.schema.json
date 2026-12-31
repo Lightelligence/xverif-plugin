@@ -1,0 +1,84 @@
+{
+  "additionalProperties": false,
+  "description": "Atomically remove owned exact instance exclusions.",
+  "properties": {
+    "action": {
+      "const": "exclude.instance.remove"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "recursive": {
+                "type": "boolean"
+              },
+              "scope": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "scope"
+            ],
+            "type": "object"
+          },
+          "maxItems": 10000,
+          "minItems": 1,
+          "type": "array"
+        },
+        "test": {
+          "const": "merged"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "target",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "exclude.instance.remove",
+    "api_version": "xcov.v1",
+    "args": {
+      "items": [
+        {
+          "scope": "top"
+        }
+      ],
+      "test": "merged"
+    },
+    "target": {
+      "session_id": "cov0"
+    }
+  }
+}

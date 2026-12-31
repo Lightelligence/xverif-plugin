@@ -1,0 +1,38 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "event.export",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "sample_count": 20,
+    "mode": "export",
+    "inline": true,
+    "clock": "top.clk",
+    "first": "100ns",
+    "last": "100ns",
+    "begin": "0ns",
+    "end": "200ns",
+    "status": "preview",
+    "row_count": 1,
+    "line_limit": 5,
+    "total_count": 1,
+    "returned_count": 1
+  },
+  "data": {
+    "events": [
+      {
+        "time": "100ns",
+        "signals": {
+          "valid": "1'h1"
+        },
+        "fields": {}
+      }
+    ],
+    "sampling": {
+      "edge": "negedge"
+    }
+  }
+}

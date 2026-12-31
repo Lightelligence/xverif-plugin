@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "description": "Check stable grouped CSV ordering, or write it in place when write=true.",
+  "properties": {
+    "action": {
+      "const": "exclude.csv.format"
+    },
+    "api_version": {
+      "const": "xcov.v1"
+    },
+    "args": {
+      "additionalProperties": false,
+      "properties": {
+        "allow_absolute_path": {
+          "type": "boolean"
+        },
+        "directory": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "write": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "directory"
+      ],
+      "type": "object"
+    },
+    "request_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "target": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object"
+    }
+  },
+  "required": [
+    "api_version",
+    "action",
+    "args"
+  ],
+  "type": "object",
+  "x-correct-example": {
+    "action": "exclude.csv.format",
+    "api_version": "xcov.v1",
+    "args": {
+      "directory": "csv"
+    }
+  }
+}

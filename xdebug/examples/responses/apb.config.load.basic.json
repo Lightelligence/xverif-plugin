@@ -1,0 +1,35 @@
+{
+  "api_version": "xdebug.v1",
+  "ok": true,
+  "action": "apb.config.load",
+  "session": {
+    "session_id": "case_a",
+    "mode": "waveform"
+  },
+  "summary": {
+    "name": "if0",
+    "status": "loaded"
+  },
+  "data": {
+    "config": {
+      "name": "if0",
+      "clock": "apb_vip_fixture_top.clk",
+      "reset": {
+        "signal": "apb_vip_fixture_top.rst_n",
+        "polarity": "active_low"
+      },
+      "edge": "posedge",
+      "sample_point": "before",
+      "paddr": "apb_vip_fixture_top.apb_if.paddr",
+      "psel": "apb_vip_fixture_top.apb_if.psel[0]",
+      "penable": "apb_vip_fixture_top.apb_if.penable",
+      "pwrite": "apb_vip_fixture_top.apb_if.pwrite",
+      "pwdata": "apb_vip_fixture_top.apb_if.pwdata",
+      "prdata": "apb_vip_fixture_top.apb_if.prdata[0]",
+      "pready": "apb_vip_fixture_top.apb_if.pready[0]",
+      "pslverr": "apb_vip_fixture_top.apb_if.pslverr[0]",
+      "pstrb": "apb_vip_fixture_top.apb_if.pstrb",
+      "pprot": "apb_vip_fixture_top.apb_if.pprot"
+    }
+  }
+}

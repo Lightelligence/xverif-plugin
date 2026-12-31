@@ -1,0 +1,64 @@
+name: Sync upstream xverif
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Upstream BLANK2077/xverif branch or tag"
+        required: false
+        default: "master"
+        type: string
+  schedule:
+    - cron: "0 2 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout xverif-plugin
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest
+        run: python -m pip install --upgrade pytest
+
+      - name: Sync clean payload from upstream BLANK2077/xverif
+        run: |
+          REF="${{ inputs.ref || 'master' }}"
+          python3 scripts/sync_upstream.py --repo https://github.com/BLANK2077/xverif.git --ref "$REF"
+
+      - name: Run plugin unit tests
+        run: pytest tests/test_xverif_plugin.py
+
+      - name: Create or update sync PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Already up to date with upstream."
+            exit 0
+          fi
+          UPSTREAM_VER="$(python3 -c 'import json; print(json.load(open(".upstream-sync.json"))["upstream_version"])')"
+          UPSTREAM_SHA="$(python3 -c 'import json; print(json.load(open(".upstream-sync.json"))["upstream_commit"][:8])')"
+          BRANCH="sync/upstream-${UPSTREAM_SHA}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "chore(sync): 同步上游 BLANK2077/xverif ${UPSTREAM_VER} (${UPSTREAM_SHA})"
+          git push --force-with-lease origin "$BRANCH"
+          if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(sync): 同步上游 BLANK2077/xverif ${UPSTREAM_VER} (${UPSTREAM_SHA})" \
+              --body "自动从 \`BLANK2077/xverif\`（\`${UPSTREAM_SHA}\`，版本 \`${UPSTREAM_VER}\`）同步纯净 Skills、MCP 与构建最小源码集，并通过 \`pytest tests/test_xverif_plugin.py\`。"
+          fi
