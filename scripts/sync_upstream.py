@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -49,6 +50,79 @@ VERSIONED_MANIFESTS = (
     "plugin.json",
     ".claude-plugin/plugin.json",
 )
+RELEASE_TAG_RE = re.compile(r"^xverif-(\d+)\.(\d+)\.(\d+)$")
+
+
+def parse_version_tuple(version: str) -> tuple[int, int, int]:
+    match = re.match(r"^(\d+)\.(\d+)\.(\d+)$", version.strip())
+    if not match:
+        raise ValueError(f"unsupported semantic version: {version!r}")
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+
+
+def parse_latest_release_tag(ls_remote_output: str) -> tuple[str, str, str] | None:
+    """Return (tag, version, sha) for the highest xverif-X.Y.Z tag from `git ls-remote --tags --refs`."""
+    best: tuple[tuple[int, int, int], str, str, str] | None = None
+    for line in ls_remote_output.splitlines():
+        parts = line.strip().split()
+        if len(parts) < 2:
+            continue
+        sha, ref = parts[0], parts[1]
+        if not ref.startswith("refs/tags/"):
+            continue
+        tag = ref[len("refs/tags/") :]
+        match = RELEASE_TAG_RE.match(tag)
+        if not match:
+            continue
+        ver_tuple = (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+        version = f"{ver_tuple[0]}.{ver_tuple[1]}.{ver_tuple[2]}"
+        if best is None or ver_tuple > best[0]:
+            best = (ver_tuple, tag, version, sha)
+    if best is None:
+        return None
+    return (best[1], best[2], best[3])
+
+
+def detect_latest_release_tag(repo: str = DEFAULT_UPSTREAM_REPO) -> tuple[str, str, str]:
+    result = subprocess.run(
+        ["git", "ls-remote", "--tags", "--refs", repo],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    latest = parse_latest_release_tag(result.stdout)
+    if latest is None:
+        raise ValueError(f"no release tag matching xverif-X.Y.Z found in {repo}")
+    return latest
+
+
+def current_synced_version(target: Path = PLUGIN_ROOT) -> str | None:
+    meta_path = target / ".upstream-sync.json"
+    if not meta_path.is_file():
+        return None
+    data = json.loads(meta_path.read_text(encoding="utf-8"))
+    version = data.get("upstream_version")
+    return version.strip() if isinstance(version, str) and version.strip() else None
+
+
+def check_release_update(
+    repo: str = DEFAULT_UPSTREAM_REPO,
+    *,
+    target: Path = PLUGIN_ROOT,
+) -> dict[str, object]:
+    tag, latest_version, sha = detect_latest_release_tag(repo)
+    current = current_synced_version(target)
+    update_available = current is None or parse_version_tuple(latest_version) > parse_version_tuple(
+        current
+    )
+    return {
+        "upstream_repo": repo,
+        "current_version": current,
+        "latest_tag": tag,
+        "latest_version": latest_version,
+        "latest_tag_sha": sha,
+        "update_available": update_available,
+    }
 
 
 def _load_plugin_module():
@@ -238,25 +312,45 @@ def main() -> None:
         default="master",
         help="upstream branch or tag to sync (default: master)",
     )
+    parser.add_argument(
+        "--latest-release",
+        action="store_true",
+        help="resolve and sync the highest upstream xverif-X.Y.Z release tag",
+    )
+    parser.add_argument(
+        "--check-release",
+        action="store_true",
+        help="check whether a newer upstream xverif-X.Y.Z release tag exists and exit (JSON output)",
+    )
     args = parser.parse_args()
+
+    if args.check_release:
+        report = check_release_update(args.repo)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return
+
+    ref = args.ref
+    if args.latest_release:
+        tag, _, _ = detect_latest_release_tag(args.repo)
+        ref = tag
 
     if args.source is not None:
         metadata = sync_from_source(
             args.source,
             upstream_repo=args.repo,
-            upstream_ref=args.ref,
+            upstream_ref=ref,
         )
     else:
         with tempfile.TemporaryDirectory(prefix="xverif-upstream-") as tmp:
             checkout = Path(tmp) / "xverif"
             subprocess.run(
-                ["git", "clone", "--depth", "1", "--branch", args.ref, args.repo, str(checkout)],
+                ["git", "clone", "--depth", "1", "--branch", ref, args.repo, str(checkout)],
                 check=True,
             )
             metadata = sync_from_source(
                 checkout,
                 upstream_repo=args.repo,
-                upstream_ref=args.ref,
+                upstream_ref=ref,
             )
 
     print(json.dumps(metadata, indent=2, ensure_ascii=False))

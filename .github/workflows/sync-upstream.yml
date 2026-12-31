@@ -4,19 +4,80 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Upstream BLANK2077/xverif branch or tag"
+        description: "Optional upstream branch or tag (leave empty for latest xverif-X.Y.Z release tag)"
         required: false
-        default: "master"
+        default: ""
         type: string
+      force:
+        description: "Force sync even if latest release version matches current .upstream-sync.json"
+        required: false
+        default: false
+        type: boolean
   schedule:
-    - cron: "0 2 * * 1"
+    # Daily at 03:00 Asia/Shanghai (UTC+8) == 19:00 UTC
+    - cron: "0 19 * * *"
 
 permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: sync-upstream-xverif
+  cancel-in-progress: false
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      should_sync: ${{ steps.probe.outputs.should_sync }}
+      target_ref: ${{ steps.probe.outputs.target_ref }}
+      latest_version: ${{ steps.probe.outputs.latest_version }}
+    steps:
+      - name: Checkout xverif-plugin
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Probe upstream release tags
+        id: probe
+        env:
+          INPUT_REF: ${{ inputs.ref || '' }}
+          INPUT_FORCE: ${{ inputs.force || false }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          ref = os.environ.get("INPUT_REF", "").strip()
+          force = os.environ.get("INPUT_FORCE", "false").lower() == "true"
+          github_output = os.environ["GITHUB_OUTPUT"]
+
+          if ref:
+              with open(github_output, "a", encoding="utf-8") as f:
+                  f.write("should_sync=true\n")
+                  f.write(f"target_ref={ref}\n")
+                  f.write(f"latest_version={ref}\n")
+              print(f"Manual ref requested: {ref}")
+              raise SystemExit(0)
+
+          raw = subprocess.check_output(
+              ["python3", "scripts/sync_upstream.py", "--check-release"],
+              text=True,
+          )
+          print(raw)
+          report = json.loads(raw)
+          should_sync = bool(report["update_available"] or force)
+          with open(github_output, "a", encoding="utf-8") as f:
+              f.write(f"should_sync={'true' if should_sync else 'false'}\n")
+              f.write(f"target_ref={report['latest_tag']}\n")
+              f.write(f"latest_version={report['latest_version']}\n")
+          PY
+
   sync:
+    needs: check
+    if: needs.check.outputs.should_sync == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout xverif-plugin
@@ -31,34 +92,41 @@ jobs:
         run: python -m pip install --upgrade pytest
 
       - name: Sync clean payload from upstream BLANK2077/xverif
+        env:
+          TARGET_REF: ${{ needs.check.outputs.target_ref }}
         run: |
-          REF="${{ inputs.ref || 'master' }}"
-          python3 scripts/sync_upstream.py --repo https://github.com/BLANK2077/xverif.git --ref "$REF"
+          python3 scripts/sync_upstream.py \
+            --repo https://github.com/BLANK2077/xverif.git \
+            --ref "$TARGET_REF"
 
       - name: Run plugin unit tests
-        run: pytest tests/test_xverif_plugin.py
+        run: pytest -v tests/test_xverif_plugin.py
 
-      - name: Create or update sync PR
+      - name: Create or update rolling sync PR
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGET_REF: ${{ needs.check.outputs.target_ref }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then
-            echo "Already up to date with upstream."
+            echo "No file changes after syncing ${TARGET_REF}."
             exit 0
           fi
           UPSTREAM_VER="$(python3 -c 'import json; print(json.load(open(".upstream-sync.json"))["upstream_version"])')"
           UPSTREAM_SHA="$(python3 -c 'import json; print(json.load(open(".upstream-sync.json"))["upstream_commit"][:8])')"
-          BRANCH="sync/upstream-${UPSTREAM_SHA}"
+          BRANCH="sync/upstream-release"
+          TITLE="chore(sync): 同步上游 BLANK2077/xverif ${UPSTREAM_VER} (${TARGET_REF} / ${UPSTREAM_SHA})"
+          BODY="自动从 \`BLANK2077/xverif\`（\`${TARGET_REF}\` / \`${UPSTREAM_SHA}\`，版本 \`${UPSTREAM_VER}\`）同步纯净 Skills、MCP 与最小运行/构建源码集，并通过 \`pytest -v tests/test_xverif_plugin.py\`。"
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add -A
-          git commit -m "chore(sync): 同步上游 BLANK2077/xverif ${UPSTREAM_VER} (${UPSTREAM_SHA})"
+          git commit -m "$TITLE"
           git push --force-with-lease origin "$BRANCH"
-          if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
-            gh pr create \
-              --base main \
-              --head "$BRANCH" \
-              --title "chore(sync): 同步上游 BLANK2077/xverif ${UPSTREAM_VER} (${UPSTREAM_SHA})" \
-              --body "自动从 \`BLANK2077/xverif\`（\`${UPSTREAM_SHA}\`，版本 \`${UPSTREAM_VER}\`）同步纯净 Skills、MCP 与构建最小源码集，并通过 \`pytest tests/test_xverif_plugin.py\`。"
+
+          OPEN_PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$OPEN_PR" ]; then
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY"
+          else
+            gh pr edit "$OPEN_PR" --title "$TITLE" --body "$BODY"
           fi

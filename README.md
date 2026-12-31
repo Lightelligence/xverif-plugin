@@ -103,7 +103,13 @@ python3 scripts/xverif_plugin.py doctor --native
 本仓库通过 `scripts/sync_upstream.py` 从上游 `BLANK2077/xverif` 拉取纯净运行时代码与 Skills，与上游无 Git 合并冲突：
 
 ```bash
-# 直接从上游 GitHub 同步（默认 master，也可指定 --ref xverif-1.1.0）
+# 探测上游是否有更新的 xverif-X.Y.Z release tag
+python3 scripts/sync_upstream.py --check-release
+
+# 自动同步上游最新正式 release tag（xverif-X.Y.Z）
+python3 scripts/sync_upstream.py --latest-release
+
+# 或显式指定分支/tag（如 master 或 xverif-1.1.0）
 python3 scripts/sync_upstream.py --ref master
 
 # 或从本地上游检出目录离线同步
@@ -116,4 +122,4 @@ python3 scripts/sync_upstream.py --source /path/to/xverif
 3. 将 `plugin.json` / `.claude-plugin/plugin.json` 的 `version` 对齐到上游 `pyproject.toml`，并写入 `.upstream-sync.json` 记录上游 commit 与版本；
 4. 校验所有必填运行时文件以及 `xdebug/specs/actions/actions.yaml` 中全部 action 示例均完整存在。
 
-亦可在 GitHub Actions 中手动触发 **Sync upstream xverif**（或等待每周一自动同步 PR）。
+GitHub Actions 中的 **Sync upstream xverif** 每天凌晨 `03:00`（北京时间 / `19:00 UTC`）自动通过 `git ls-remote` 探测上游是否有新的 `xverif-X.Y.Z` 正式发布 tag：无新版本时秒级跳过，有新版本时自动同步、跑完单测并创建/更新滚动 PR；亦支持手动触发并指定任意 `ref`。

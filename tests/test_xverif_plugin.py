@@ -193,3 +193,21 @@ def test_sync_upstream_excludes_local_mk_and_tests():
     assert sync_mod._should_skip(Path("xverif_mcp/src/xverif_mcp.egg-info/PKG-INFO"))
     assert not sync_mod._should_skip(Path("mk/common_flags.mk"))
     assert not list(ROOT.rglob("*.egg-info"))
+
+
+def test_parse_latest_release_tag_selects_highest_semver():
+    sync_mod = _load_module("sync_upstream", SYNC_SCRIPT)
+    sample = "\n".join(
+        [
+            "5af43d48 refs/tags/v1.0.5",
+            "7a2fdc9c refs/tags/v2026-08-06-pre-xcov-fix",
+            "5205ea1b refs/tags/xverif-1.0.10",
+            "9c36c9a7 refs/tags/xverif-1.0.16",
+            "e01e2026 refs/tags/xverif-1.0.8",
+            "d5abd503 refs/tags/xverif-1.1.0",
+            "a9b126ca refs/tags/xverif-rc-1.0",
+        ]
+    )
+    assert sync_mod.parse_latest_release_tag(sample) == ("xverif-1.1.0", "1.1.0", "d5abd503")
+    assert sync_mod.parse_version_tuple("1.1.1") > sync_mod.parse_version_tuple("1.1.0")
+    assert sync_mod.parse_version_tuple("1.10.0") > sync_mod.parse_version_tuple("1.2.0")
